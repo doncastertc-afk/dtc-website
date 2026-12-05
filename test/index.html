@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>Doncaster Tennis Club · Melbourne</title>
 <meta name="description" content="Doncaster Tennis Club – 12 courts in Doncaster, Melbourne. Book a court, join, coaching and competition.">
 <link rel="icon" href="logo.png">
@@ -64,6 +63,9 @@ h2{font-size:clamp(1.7rem,3.5vw,2.4rem);letter-spacing:-.02em;line-height:1.15;m
 table{width:100%;border-collapse:collapse;font-size:.93rem}
 th,td{text-align:left;padding:7px 4px;border-bottom:1px solid #edf1ec}th{color:var(--m);font-weight:600;font-size:.8rem;text-transform:uppercase}
 td.p{font-weight:700;color:var(--g)}
+.hire-table th:nth-child(2),.hire-table th:nth-child(3),.hire-table td.p{white-space:nowrap;text-align:right}
+.hire-table td:first-child{padding-right:12px;overflow-wrap:break-word}
+#hire-note{margin-top:12px;line-height:1.45}
 .note{font-size:.82rem;color:var(--m);margin-top:10px}
 /* ways */
 .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -339,10 +341,8 @@ iframe.trols{width:100%;height:520px;min-height:0;border:0;border-radius:0;displ
   <article class="card rv"><div class="ico">📅</div><h3>How do I book?</h3><ul>
    <li>Book online, then use your <b>PIN at the gate</b></li><li>Members book <b>4 days</b> ahead, public <b>3 days</b></li><li>New days open at <b>noon</b></li></ul></article>
   <article class="card rv"><div class="ico">💳</div><h3>Court hire fees <small style="color:var(--m);font-weight:500">per 30 min</small></h3>
-   <table><thead><tr><th></th><th>Day</th><th>Night</th></tr></thead><tbody id="hire-fees">
-   <tr><td>Members</td><td class="p">Free</td><td class="p">$2.75</td></tr>
-   <tr><td>Public</td><td class="p">$9.90</td><td class="p">$15.60</td></tr>
-   <tr><td>Guests</td><td class="p">$3</td><td class="p">$6</td></tr></tbody></table></article>
+   <table class="hire-table"><thead><tr><th></th><th>Day</th><th>Night</th></tr></thead><tbody id="hire-fees"></tbody></table>
+   <p class="note" id="hire-note" hidden></p></article>
   <article class="card rv"><div class="ico">🌧️</div><h3>Rained out?</h3><ul style="list-style:none;padding:0"><li>For a rain refund, email</li><li><a href="mailto:president@doncastertc.org.au"><b>president@doncastertc.org.au</b></a></li><li class="note">Include your booking date and time.</li></ul></article>
  </div>
 </div></section>
@@ -590,12 +590,24 @@ t.onclick=function(e){e.stopPropagation();p.hidden=!p.hidden;t.setAttribute('ari
  if(sp&&sp.querySelector('.yr'))load('Senior Club Champs','dtcSeniors',function(rs){rs=rs.filter(function(c){return cell(c[0])&&cell(c[1])});if(!rs.length)return;var h='';
   group(rs,function(c){return cell(c[0])}).forEach(function(y){h+='<div class="yr"><h2 class="yh">Club Championships '+esc(y[0])+' results</h2>'+table(['Event','Winner(s)','Runner(s)-up'],y[1].map(function(c){return [cell(c[1]),cell(c[2]),cell(c[3])]}),'rt st')+'</div>'});
   [].forEach.call(sp.querySelectorAll(':scope > .yr'),function(e){e.remove()});sp.insertAdjacentHTML('beforeend',h);var sl=sp.querySelector(':scope > .slides'),y1=sp.querySelector(':scope > .yr');if(sl&&y1)y1.after(sl)});
- // Court Hire: Order | Show | Who | Day | Night
- var hf=document.getElementById('hire-fees');
- if(hf)load('Court Hire','dtcHire',function(rs){
-  var L=rs.map(function(c,i){return {c:c,i:i,o:parseFloat(cell(c[0]))}}).filter(function(x){return yes(cell(x.c[1]))&&cell(x.c[2])});if(!L.length)return;
+ // Court Hire: Order | Show | Who | Day | Night | Note
+ function renderHire(rs){
+  var hf=document.getElementById('hire-fees'),noteEl=document.getElementById('hire-note');
+  if(!hf)return;
+  var L=(rs||[]).map(function(c,i){return {c:c,i:i,o:parseFloat(cell(c[0]))}}).filter(function(x){return yes(cell(x.c[1]))&&cell(x.c[2])});
+  if(!L.length){hf.innerHTML='';if(noteEl){noteEl.textContent='Court hire fees are temporarily unavailable.';noteEl.hidden=false}return}
   L.sort(function(a,b){var ao=isNaN(a.o)?1e9:a.o,bo=isNaN(b.o)?1e9:b.o;return ao-bo||a.i-b.i});
-  hf.innerHTML=L.map(function(x){var c=x.c;return '\n   <tr><td>'+esc(cell(c[2]))+'</td><td class="p">'+esc(cell(c[3])||'–')+'</td><td class="p">'+esc(cell(c[4])||'–')+'</td></tr>'}).join('')});
+  hf.innerHTML=L.map(function(x){var c=x.c;return '\n   <tr><td>'+esc(cell(c[2]))+'</td><td class="p">'+esc(cell(c[3])||'–')+'</td><td class="p">'+esc(cell(c[4])||'–')+'</td></tr>'}).join('');
+  var note='';L.forEach(function(x){if(!note)note=cell(x.c[5])});
+  if(noteEl){if(note){noteEl.textContent=note;noteEl.hidden=false}else{noteEl.textContent='';noteEl.hidden=true}}
+ }
+ var hf=document.getElementById('hire-fees');
+ if(hf)renderHire([
+  [{v:'1'},{v:'Yes'},{v:'Public'},{v:'$9.90'},{v:'$15.60'},{v:'All prices per court per 30 minutes. Guest fee is $3 per guest, capped at 2 guests (more are welcome at no extra cost), same day or night.'}],
+  [{v:'2'},{v:'Yes'},{v:'Member'},{v:'Free'},{v:'$2.75'}],
+  [{v:'3'},{v:'Yes'},{v:'Member + 1 guest'},{v:'$3.00'},{v:'$5.75'}],
+  [{v:'4'},{v:'Yes'},{v:'Member + 2 or more guests'},{v:'$6.00'},{v:'$8.75'}]
+ ])
  // Home card carousels (Competition from Wall of Fame; Social & Coaching from Photos)
  function photoUrls(s){
   if(/^(?:[\w.-]+\/)*[\w.-]+\.(jpe?g|png|webp)$/i.test(s))return [s];
@@ -696,4 +708,5 @@ t.onclick=function(e){e.stopPropagation();p.hidden=!p.hidden;t.setAttribute('ari
 </script>
 <script>addEventListener("load",function(){var h=location.hash;if(h=="#utr"||h=="#competitions")setTimeout(function(){document.getElementById(h.slice(1)).scrollIntoView()},400)})</script>
 <script src="search.js" defer></script>
+<script data-goatcounter="https://doncastertc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
