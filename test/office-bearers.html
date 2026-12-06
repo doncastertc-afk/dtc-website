@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Office Bearers &amp; Life Members · Doncaster Tennis Club · Melbourne</title>
-<meta name="description" content="Club office bearers and life members of Doncaster Tennis Club — presidents, secretaries, treasurers and club captains by year, and the club's lifetime members.">
+<title>Club Honours &amp; History · Doncaster Tennis Club · Melbourne</title>
+<meta name="description" content="Club honours and history of Doncaster Tennis Club — office bearers, life members, and the story of the club from the early 1900s to today.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -307,9 +307,9 @@ table.hbt{width:100%;border-collapse:collapse;table-layout:fixed;font-family:inh
 .tabs{display:flex;gap:6px;background:#fff;border:1px solid #e3eae2;border-radius:999px;padding:5px;width:max-content;max-width:100%;margin:0 auto 24px}
 .tabs button{border:0;background:none;font:inherit;font-weight:700;color:var(--m);padding:10px 18px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--g);color:#fff}
-@media(max-width:600px){.tabs{width:100%}.tabs button{flex:1;padding:9px 13px;font-size:.9rem}}
+@media(max-width:600px){.tabs{width:100%}.tabs button{flex:1;padding:9px 8px;font-size:.82rem}}
 /* life members honour board */
-#life-members,#office-bearers{scroll-margin-top:84px}
+#life-members,#office-bearers,#club-history{scroll-margin-top:84px}
 #life-members-board .hbw{margin-top:10px}
 .hbp-lm{
 background:
@@ -331,6 +331,24 @@ background:
 .lm-entry p+p{margin-top:.7em}
 @media(max-width:900px){.lm-cols li{font-size:.72rem;padding:7px 3px}}
 @media(max-width:600px){.lm-cols{columns:1;max-width:none}.lm-cols li{font-size:.85rem;padding:7px 8px}}
+/* club history timeline */
+.ch-tl{list-style:none;margin:4px 0 0;padding:0;position:relative}
+.ch-tl:before{content:"";position:absolute;left:9.25rem;top:4px;bottom:4px;width:2px;background:#d5e3d4;border-radius:1px}
+.ch-item{display:grid;grid-template-columns:8.5rem 1.5rem 1fr;column-gap:0;align-items:start;padding:0 0 26px;position:relative}
+.ch-item:last-child{padding-bottom:4px}
+.ch-year{margin:0;padding:1px 10px 0 0;text-align:right;font-weight:700;color:var(--g);line-height:1.35;font-size:.98rem}
+.ch-mark{position:relative;width:1.5rem;height:1.2rem}
+.ch-mark:before{content:"";position:absolute;left:50%;top:.45rem;width:11px;height:11px;margin-left:-5px;background:#fff;border:2px solid var(--g);border-radius:50%;box-sizing:border-box;z-index:1}
+.ch-text{margin:0;padding:1px 0 0;color:var(--t);line-height:1.55}
+.ch-text strong{font-weight:700;color:var(--t)}
+@media(max-width:700px){
+  .ch-tl:before{left:5px;top:8px;bottom:8px}
+  .ch-item{display:grid;grid-template-columns:16px 1fr;column-gap:10px;padding:0 0 22px 0}
+  .ch-year{grid-column:2;grid-row:1;text-align:left;padding:0 0 4px}
+  .ch-mark{grid-column:1;grid-row:1/span 2;width:16px;height:auto;align-self:stretch;position:relative}
+  .ch-mark:before{left:5px;margin-left:0;top:.35rem}
+  .ch-text{grid-column:2;grid-row:2;padding:0}
+}
 </style>
 <link rel="stylesheet" href="search.css">
 <link rel="stylesheet" href="theme.css">
@@ -353,11 +371,12 @@ background:
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
  </button>
 </div></header>
-<main id="main"><section class="phead"><div class="wrap"><span class="kicker">The club</span><h1>Office Bearers &amp; Life Members</h1><p>Presidents, secretaries, treasurers and club captains since 1969, and the club’s life members.</p></div></section>
+<main id="main"><section class="phead"><div class="wrap"><span class="kicker">The club</span><h1>Club Honours &amp; History</h1><p>Presidents, secretaries, treasurers and club captains since 1969, the club’s life members, and our history from the early 1900s to today.</p></div></section>
 <section class="rpage"><div class="wrap">
-  <div class="tabs" role="tablist" aria-label="Office Bearers and Life Members">
+  <div class="tabs" role="tablist" aria-label="Office Bearers, Life Members and Club History">
     <button type="button" role="tab" id="t-office-bearers" aria-controls="office-bearers" aria-selected="true">Office Bearers</button>
     <button type="button" role="tab" id="t-life-members" aria-controls="life-members" aria-selected="false" tabindex="-1">Life Members</button>
+    <button type="button" role="tab" id="t-club-history" aria-controls="club-history" aria-selected="false" tabindex="-1">Club History</button>
   </div>
   <div class="tp" role="tabpanel" id="office-bearers" aria-labelledby="t-office-bearers">
     <p class="empty" hidden>The Office Bearers board is unavailable right now.</p>
@@ -368,6 +387,10 @@ background:
     <p class="lm-intro" id="lm-intro" hidden></p>
     <div id="life-members-board"></div>
     <div id="lm-commentary" hidden></div>
+  </div>
+  <div class="tp" role="tabpanel" id="club-history" aria-labelledby="t-club-history" hidden>
+    <p class="empty" hidden>The Club History timeline is unavailable right now.</p>
+    <div id="club-history-timeline"></div>
   </div>
   <p class="ob-also">See also the <a href="results.html#honour-board">Club Champs honour boards</a> and the <a href="wall-of-fame.html">Wall of Fame</a>.</p>
 </div></section></main>
@@ -536,7 +559,26 @@ t.onclick=function(e){e.stopPropagation();p.hidden=!p.hidden;t.setAttribute('ari
   if(!people.length){failLife(lm);return}
   showLife(lm,people,intro);
  },function(){failLife(lm)},{range:'A1:G',headers:0});
+ // Club History: Order | Show | Year | Text  (sheet-only, no fallback; headings in row 2)
+ // Year is shown as typed (text). Optional **bold** in Text becomes <strong>.
+ function historyRich(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+ }
+ function historyTimeline(rs){
+  var items=rs.map(function(c){return {order:parseFloat(cell(c[0])),show:cell(c[1]),year:cell(c[2]),text:cell(c[3])}}).filter(function(e){return e.show.toLowerCase()==='yes'&&(e.year||e.text)});
+  items.sort(function(a,b){var ao=isFinite(a.order)?a.order:1e9,bo=isFinite(b.order)?b.order:1e9;return ao===bo?0:ao-bo});
+  if(!items.length)return '';
+  return '<ol class="ch-tl">'+items.map(function(e){
+   return '<li class="ch-item"><p class="ch-year">'+esc(e.year)+'</p><div class="ch-mark" aria-hidden="true"></div><p class="ch-text">'+historyRich(e.text)+'</p></li>';
+  }).join('')+'</ol>';
+ }
+ function failHistory(mount){
+  failBoard(mount);
+ }
+ var ch=document.getElementById('club-history-timeline');
+ if(ch)load('Club History','dtcClubHistory',function(rs){var html=historyTimeline(rs);if(!html){failHistory(ch);return}showBoard(ch,html)},function(){failHistory(ch)},{range:'A2:D',headers:1});
  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
+
  function sel(t,push){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(push)history.replaceState(null,'','#'+t.getAttribute('aria-controls'));}
  tabs.forEach(function(t,i){t.onclick=function(){sel(t,1)};t.onkeydown=function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){var n=tabs[(i+d+tabs.length)%tabs.length];sel(n,1);n.focus()}}});
  function fromHash(){var id=location.hash.slice(1);if(!id)return;var el=document.getElementById(id);if(!el)return;var p=el.closest('[role=tabpanel]')||el;var t=document.getElementById('t-'+p.id);if(t)sel(t);}
