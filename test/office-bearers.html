@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>Office Bearers &amp; Life Members · Doncaster Tennis Club · Melbourne</title>
 <meta name="description" content="Club office bearers and life members of Doncaster Tennis Club — presidents, secretaries, treasurers and club captains by year, and the club's lifetime members.">
 <link rel="icon" href="logo.png">
@@ -304,9 +303,13 @@ table.hbt{width:100%;border-collapse:collapse;table-layout:fixed;font-family:inh
 .hbt-ob td::before{content:attr(data-l);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#d9b257;font-weight:700;text-align:left;flex:0 0 42%}
 }
 
+/* page tabs (same pattern as Club Champs; no animation) */
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid #e3eae2;border-radius:999px;padding:5px;width:max-content;max-width:100%;margin:0 auto 24px}
+.tabs button{border:0;background:none;font:inherit;font-weight:700;color:var(--m);padding:10px 18px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--g);color:#fff}
+@media(max-width:600px){.tabs{width:100%}.tabs button{flex:1;padding:9px 13px;font-size:.9rem}}
 /* life members honour board */
-#life-members{margin-top:36px;scroll-margin-top:84px}
-#office-bearers{scroll-margin-top:84px}
+#life-members,#office-bearers{scroll-margin-top:84px}
 #life-members-board .hbw{margin-top:10px}
 .hbp-lm{
 background:
@@ -318,8 +321,14 @@ background:
 .lm-cols{columns:2;column-gap:48px;column-fill:balance;list-style:none;margin:8px auto 0;padding:0;max-width:680px;text-align:left}
 .lm-cols li{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;padding:7px 8px;font-size:.98rem;color:#f1d58a;border-bottom:1px solid rgba(217,178,87,.38);letter-spacing:.03em}
 .lm-cols .lm-yr{margin-left:.4em;font-size:.82em;font-weight:700;letter-spacing:.08em;color:#ffe9a6;white-space:nowrap}
-.ob-jump{margin:0 0 16px;text-align:center;font-size:.92rem}
-.ob-jump a{font-weight:700;color:var(--g)}
+.lm-intro{margin:0 auto 22px;max-width:720px;text-align:center;color:var(--t);font-size:1.05rem;line-height:1.55}
+#lm-commentary{margin:36px auto 0;max-width:720px}
+#lm-commentary h2{margin:0 0 8px;font-size:1.25rem;color:var(--g);text-align:center}
+.lm-entry{margin:0;padding:18px 0;border-top:1px solid #e3eae2}
+.lm-entry h3{margin:0 0 6px;font-size:1.05rem;color:var(--g)}
+.lm-entry .lm-entry-yr{margin-left:.4em;font-size:.82em;font-weight:700;letter-spacing:.06em;color:var(--m);white-space:nowrap}
+.lm-entry p{margin:0;color:var(--t);line-height:1.55}
+.lm-entry p+p{margin-top:.7em}
 @media(max-width:900px){.lm-cols li{font-size:.72rem;padding:7px 3px}}
 @media(max-width:600px){.lm-cols{columns:1;max-width:none}.lm-cols li{font-size:.85rem;padding:7px 8px}}
 </style>
@@ -344,19 +353,24 @@ background:
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
  </button>
 </div></header>
-<main id="main"><section class="phead"><div class="wrap"><span class="kicker">Office Bearers</span><h1>Club Office Bearers</h1><p>Presidents, secretaries, treasurers and club captains since 1969, and the club’s life members.</p></div></section>
-<section class="rpage"><div class="wrap"><div class="tp">
-  <p class="ob-jump"><a href="#office-bearers">Office Bearers</a> · <a href="#life-members">Life Members</a></p>
-  <div id="office-bearers">
-  <p class="empty" hidden>The Office Bearers board is unavailable right now.</p>
-  <div id="office-bearers-board"></div>
+<main id="main"><section class="phead"><div class="wrap"><span class="kicker">The club</span><h1>Office Bearers &amp; Life Members</h1><p>Presidents, secretaries, treasurers and club captains since 1969, and the club’s life members.</p></div></section>
+<section class="rpage"><div class="wrap">
+  <div class="tabs" role="tablist" aria-label="Office Bearers and Life Members">
+    <button type="button" role="tab" id="t-office-bearers" aria-controls="office-bearers" aria-selected="true">Office Bearers</button>
+    <button type="button" role="tab" id="t-life-members" aria-controls="life-members" aria-selected="false" tabindex="-1">Life Members</button>
   </div>
-  <div id="life-members">
-  <p class="empty" hidden>The Life Members board is unavailable right now.</p>
-  <div id="life-members-board"></div>
+  <div class="tp" role="tabpanel" id="office-bearers" aria-labelledby="t-office-bearers">
+    <p class="empty" hidden>The Office Bearers board is unavailable right now.</p>
+    <div id="office-bearers-board"></div>
+  </div>
+  <div class="tp" role="tabpanel" id="life-members" aria-labelledby="t-life-members" hidden>
+    <p class="empty" hidden>The Life Members board is unavailable right now.</p>
+    <p class="lm-intro" id="lm-intro" hidden></p>
+    <div id="life-members-board"></div>
+    <div id="lm-commentary" hidden></div>
   </div>
   <p class="ob-also">See also the <a href="results.html#honour-board">Club Champs honour boards</a> and the <a href="wall-of-fame.html">Wall of Fame</a>.</p>
-</div></div></section></main>
+</div></section></main>
 <footer><div class="wrap">
  <div class="fb"><img src="logo.png" alt=""><div><b style="color:#fff">Doncaster Tennis Club</b><br>Est. 1921 · 802 Doncaster Road, Doncaster<div class="soc" data-social hidden></div></div></div>
  <div><a href="https://play.tennis.com.au/doncastertennisclub/Booking/BookByDate">Book a court</a> · <a href="https://play.tennis.com.au/doncastertennisclub/Membership/Join">Join</a> · <a href="mailto:enquiries@doncastertc.org.au">Contact</a> · <a href="office-bearers.html">Office Bearers</a> · <a href="faq.html">FAQ</a></div>
@@ -462,20 +476,73 @@ t.onclick=function(e){e.stopPropagation();p.hidden=!p.hidden;t.setAttribute('ari
  var ob=document.getElementById('office-bearers-board');
  if(ob)load('Office Bearers','dtcOfficeBearers',function(rs){rs=rs.filter(function(c){return cell(c[0])});if(!rs.length){failBoard(ob);return}
   showBoard(ob,honourPlaque(rs))},function(){failBoard(ob)});
- // Life Members: Name | Year (optional) | Order | Notes  (sheet-only, no fallback; headings in row 2)
- function lifePlaque(rs){
-  var people=rs.map(function(c){return {name:cell(c[0]),year:cell(c[1]),order:parseFloat(cell(c[2]))}}).filter(function(p){return p.name});
+ // Life Members: Name | Year (optional) | Order | Notes | Commentary (optional) | Full name (optional)
+ // G1 (optional) is the tab intro, shown above the board. Sheet-only, no fallback; headings in row 2.
+ // Commentary is shown under the board; people with none are on the board only.
+ // Full name, if present, is the commentary heading; the honour board always uses Name.
+ function lifePeople(rs){
+  var people=rs.map(function(c){return {name:cell(c[0]),year:cell(c[1]),order:parseFloat(cell(c[2])),commentary:cell(c[4]),fullName:cell(c[5])}}).filter(function(p){return p.name});
   people.sort(function(a,b){var ao=isFinite(a.order)?a.order:1e9,bo=isFinite(b.order)?b.order:1e9;return ao===bo?0:ao-bo});
+  return people;
+ }
+ function lifePlaque(people){
   var items=people.map(function(p){var y=p.year?' <span class="lm-yr">'+esc(p.year)+'</span>':'';return '<li>'+esc(p.name)+y+'</li>'}).join('');
   var h='<p class="jhb-label">Life Members</p><div class="hbw"><div class="hbp hbp-lm">';
   h+='<div class="hbh"><img src="logo-white.png" alt="Doncaster Tennis Club logo"><p class="club eng">Doncaster Tennis Club</p></div>';
   h+='<h2 class="eng">Life Members</h2><div class="orn" aria-hidden="true"><svg class="lm-shield" viewBox="0 0 24 28" focusable="false"><path d="M12 1.6l9 3.2v8.2c0 6.2-3.9 10.8-9 13-5.1-2.2-9-6.8-9-13V4.8l9-3.2z"/></svg></div>';
   return h+'<ul class="lm-cols eng">'+items+'</ul></div></div>'
  }
+ function commentaryParas(s){
+  return String(s).split(/\n{2,}/).map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('');
+ }
+ function lifeCommentary(people){
+  var entries=people.filter(function(p){return p.commentary});
+  if(!entries.length)return '';
+  return '<h2>About our life members</h2>'+entries.map(function(p){
+   var heading=p.fullName||p.name;
+   var y=p.year?' <span class="lm-entry-yr">'+esc(p.year)+'</span>':'';
+   return '<article class="lm-entry"><h3>'+esc(heading)+y+'</h3>'+commentaryParas(p.commentary)+'</article>';
+  }).join('');
+ }
+ function setIntro(text){
+  var el=document.getElementById('lm-intro');
+  if(!el)return;
+  if(text){el.textContent=text;el.hidden=false}
+  else{el.textContent='';el.hidden=true}
+ }
+ function failLife(lm){
+  failBoard(lm);
+  setIntro('');
+  var box=document.getElementById('lm-commentary');
+  if(box){box.innerHTML='';box.hidden=true}
+ }
+ function showLife(lm,people,intro){
+  setIntro(intro);
+  showBoard(lm,lifePlaque(people));
+  var box=document.getElementById('lm-commentary');
+  if(!box)return;
+  var html=lifeCommentary(people);
+  if(html){box.innerHTML=html;box.hidden=false}
+  else{box.innerHTML='';box.hidden=true}
+ }
  var lm=document.getElementById('life-members-board');
- if(lm)load('Life Members','dtcLifeMembers',function(rs){if(!rs.length){failBoard(lm);return}
-  showBoard(lm,lifePlaque(rs))},function(){failBoard(lm)},{range:'A2:D',headers:1});
+ if(lm)load('Life Members','dtcLifeMembers',function(rs){if(!rs.length){failLife(lm);return}
+  var intro='',start=0,i;
+  for(i=0;i<rs.length;i++){
+   if(cell(rs[i][0]).toLowerCase()==='name'){start=i+1;break}
+   if(!intro)intro=cell(rs[i][6]);
+  }
+  var people=lifePeople(rs.slice(start));
+  if(!people.length){failLife(lm);return}
+  showLife(lm,people,intro);
+ },function(){failLife(lm)},{range:'A1:G',headers:0});
+ var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
+ function sel(t,push){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(push)history.replaceState(null,'','#'+t.getAttribute('aria-controls'));}
+ tabs.forEach(function(t,i){t.onclick=function(){sel(t,1)};t.onkeydown=function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){var n=tabs[(i+d+tabs.length)%tabs.length];sel(n,1);n.focus()}}});
+ function fromHash(){var id=location.hash.slice(1);if(!id)return;var el=document.getElementById(id);if(!el)return;var p=el.closest('[role=tabpanel]')||el;var t=document.getElementById('t-'+p.id);if(t)sel(t);}
+ window.addEventListener('hashchange',fromHash);fromHash();
 })();
 </script>
 <script src="search.js" defer></script>
+<script data-goatcounter="https://doncastertc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
