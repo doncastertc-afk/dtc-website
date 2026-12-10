@@ -283,7 +283,7 @@
     if(fx.el&&fx.el.parentNode)fx.el.parentNode.removeChild(fx.el);
     fx.el=null;fx.anims=[];
     if(fx.raf){cancelAnimationFrame(fx.raf);fx.raf=0}
-    schedule(30000+Math.random()*60000);
+    schedule(fx.key==='new-year' ? 20000+Math.random()*40000 : 30000+Math.random()*60000);
   }
   function play(){
     if(!fx||document.hidden)return;
@@ -319,8 +319,8 @@
     anim.onfinish=finishPass;
   }
 
-  /* ---- New Year fireworks: short gold/silver bursts over the header and season ribbon ---- */
-  var NY_COLORS=['#FFF8E4','#F4E7C3','#D4AF37','#8A6A12','#E8EDF3','#6B7380'];
+  /* ---- New Year fireworks: bright multicolour bursts over the header, ribbon and hero ---- */
+  var NY_COLORS=['#FF1744','#2979FF','#00E676','#FF2D95','#D500F9','#FF9100','#FFD600'];
   function headerBand(){
     var top=0,bottom=0,el;
     el=document.querySelector('.dtc-test');
@@ -333,8 +333,11 @@
       var lights=el.querySelector('.season-lights');
       if(lights)bottom=Math.max(bottom,lights.getBoundingClientRect().bottom);
     }
-    bottom=Math.min(window.innerHeight||bottom, bottom+90);
-    if(bottom-top<140)bottom=Math.min(window.innerHeight||240, top+200);
+    var hero=document.querySelector('.hero h1,.phead h1');
+    var heroTop=hero?hero.getBoundingClientRect().top:0;
+    var extra=heroTop>bottom+40 ? Math.min(heroTop-24, bottom+280) : bottom+160;
+    bottom=Math.min(window.innerHeight||extra, Math.max(bottom+120, extra));
+    if(bottom-top<180)bottom=Math.min(window.innerHeight||280, top+240);
     return {top:top,bottom:bottom};
   }
   function sizeFireworks(cv){
@@ -354,34 +357,57 @@
     var band=headerBand();
     var W=window.innerWidth||320;
     var small=W<700;
-    var span=Math.max(90,band.bottom-band.top);
-    /* left and right of the header/ribbon, plus one just under the garland, off the centre text */
-    var spots=small?[0.14,0.86,0.28]:[0.12,0.88,0.78];
+    var span=Math.max(120,band.bottom-band.top);
+    var count=6+Math.floor(Math.random()*3); /* 6, 7 or 8 rockets */
+    /* side lanes only, so bursts stay off the centre headline */
+    var lanes=small
+      ? [[0.08,0.22],[0.92,0.20],[0.10,0.38],[0.90,0.36],[0.07,0.52],[0.93,0.50],[0.12,0.64],[0.88,0.62]]
+      : [[0.07,0.24],[0.93,0.22],[0.09,0.40],[0.91,0.38],[0.08,0.56],[0.92,0.54],[0.12,0.72],[0.88,0.70]];
     var rockets=[],i,j,n;
-    for(i=0;i<3;i++){
-      var x=W*spots[i];
-      var yBurst=band.top+span*(i===2?0.78:0.42);
-      var yStart=Math.min(band.bottom-6, yBurst+(small?46:70));
-      n=small?14:18;
+    for(i=0;i<count;i++){
+      var lane=lanes[i%lanes.length];
+      var x=W*lane[0] + (Math.random()-0.5)*W*0.03;
+      var yBurst=band.top+span*lane[1];
+      var headline=document.querySelector('.hero h1,.phead h1');
+      if(headline){
+        var ht=headline.getBoundingClientRect().top;
+        var pad=small?36:48;
+        if(yBurst>ht-pad)yBurst=Math.max(band.top+24, ht-pad);
+      }
+      var yStart=Math.min(band.bottom-4, yBurst+(small?48:78));
+      var base=NY_COLORS[i%NY_COLORS.length];
+      var mixed=(i%3===1); /* every third rocket mixes colours */
+      n=small?22:32;
       var parts=[];
       for(j=0;j<n;j++){
-        var ang=(Math.PI*2*j)/n + (Math.random()-0.5)*0.18;
-        var reach=(small?34:52)+Math.random()*(small?18:28);
-        parts.push({ang:ang,reach:reach,color:NY_COLORS[(i+j)%NY_COLORS.length]});
+        var ang=(Math.PI*2*j)/n + (Math.random()-0.5)*0.16;
+        var reach=(small?36:78)+Math.random()*(small?16:42);
+        var col=mixed ? NY_COLORS[(i+j)%NY_COLORS.length] : base;
+        parts.push({ang:ang,reach:reach,color:col,ring:j%2});
+      }
+      /* inner ring for a fuller starburst */
+      var inner=Math.round(n*0.55);
+      for(j=0;j<inner;j++){
+        var ang2=(Math.PI*2*j)/inner + 0.12;
+        var reach2=(small?16:34)+Math.random()*(small?8:16);
+        var col2=mixed ? NY_COLORS[(i+j+2)%NY_COLORS.length] : base;
+        parts.push({ang:ang2,reach:reach2,color:col2,ring:1});
       }
       rockets.push({
         x0:x,
         y0:yStart,
         x1:x,
         y1:yBurst,
-        launch:i*380,
-        flight:520,
-        life:1600,
-        color:'#8A6A12',
+        launch:i*250,
+        flight:650,
+        life:2300,
+        color:base,
         parts:parts
       });
     }
-    return {t0:performance.now(),pausedAt:0,rockets:rockets,dur:380*2+520+1600};
+    var last=rockets[rockets.length-1];
+    var dur=last.launch+last.flight+last.life;
+    return {t0:performance.now(),pausedAt:0,rockets:rockets,dur:dur,count:count};
   }
   function burstFireworks(){
     if(!fx||document.hidden||reducedMotion())return;
@@ -395,6 +421,26 @@
     fx.el=cv;
     fx.burst=makeBurst();
     tickFireworks();
+  }
+  function strokeRay(ctx,x1,y1,x2,y2,color,alpha,width){
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(20,12,28,.55)';
+    ctx.globalAlpha=alpha*0.85;
+    ctx.lineWidth=width+2.2;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.stroke();
+    ctx.shadowColor=color;
+    ctx.shadowBlur=8;
+    ctx.strokeStyle=color;
+    ctx.globalAlpha=alpha;
+    ctx.lineWidth=width;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.stroke();
+    ctx.shadowBlur=0;
   }
   function tickFireworks(){
     if(!fx||!fx.burst||!fx.el)return;
@@ -415,47 +461,32 @@
         x=r.x0+(r.x1-r.x0)*u;
         y=r.y0+(r.y1-r.y0)*u;
         ctx.save();
-        ctx.strokeStyle='#8A6A12';
-        ctx.globalAlpha=0.7;
-        ctx.lineWidth=1.6;
-        ctx.lineCap='round';
-        ctx.beginPath();
-        ctx.moveTo(r.x0, Math.min(r.y0, y+18));
-        ctx.lineTo(x,y);
-        ctx.stroke();
-        ctx.fillStyle='#FFF8E4';
+        strokeRay(ctx, r.x0, Math.min(r.y0, y+28), x, y, r.color, 0.85, 2.2);
+        ctx.fillStyle='#FFFFFF';
         ctx.globalAlpha=0.95;
         ctx.beginPath();
-        ctx.arc(x,y,2.1,0,Math.PI*2);
+        ctx.arc(x,y,2.6,0,Math.PI*2);
         ctx.fill();
         ctx.restore();
       }else{
         age=local-r.flight;
         if(age>r.life)continue;
         fade=1-age/r.life;
-        var grow=Math.min(1, age/420);
+        var grow=Math.min(1, age/520);
         grow=1-Math.pow(1-grow,2);
         ctx.save();
-        ctx.lineCap='round';
-        ctx.shadowColor='rgba(40,30,8,.45)';
-        ctx.shadowBlur=3;
         for(j=0;j<r.parts.length;j++){
           p=r.parts[j];
           dist=p.reach*grow;
           var x2=r.x1+Math.cos(p.ang)*dist;
-          var y2=r.y1+Math.sin(p.ang)*dist + 8*grow*grow;
-          var x1=r.x1+Math.cos(p.ang)*dist*0.35;
-          var y1=r.y1+Math.sin(p.ang)*dist*0.35;
-          ctx.strokeStyle=p.color;
-          ctx.globalAlpha=Math.max(0,fade*0.9);
-          ctx.lineWidth=1.8;
-          ctx.beginPath();
-          ctx.moveTo(x1,y1);
-          ctx.lineTo(x2,y2);
-          ctx.stroke();
+          var y2=r.y1+Math.sin(p.ang)*dist + 12*grow*grow;
+          var x1=r.x1+Math.cos(p.ang)*dist*0.28;
+          var y1=r.y1+Math.sin(p.ang)*dist*0.28;
+          strokeRay(ctx,x1,y1,x2,y2,p.color,Math.max(0,fade*0.95),p.ring?1.7:2.3);
           ctx.fillStyle=p.color;
+          ctx.globalAlpha=Math.max(0,fade);
           ctx.beginPath();
-          ctx.arc(x2,y2,1.7,0,Math.PI*2);
+          ctx.arc(x2,y2,p.ring?1.8:2.4,0,Math.PI*2);
           ctx.fill();
         }
         ctx.restore();
