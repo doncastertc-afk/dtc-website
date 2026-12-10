@@ -454,6 +454,9 @@ html.theme-diwali .season-lights i:nth-child(6n){--c:#5A1E8A;--flame:#C4A0FF}
   filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
 #dtc-santa svg{display:block;width:100%;height:auto;overflow:visible}
 
+/* ---------- New Year fireworks (created by theme.js; overlay only) ---------- */
+#dtc-fireworks{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
 /* ---------- Page basics ---------- */
 html.theme-christmas,
 html.theme-easter,
@@ -2450,6 +2453,7 @@ html.theme-us .phead{background:linear-gradient(135deg,#121A42,#1B2F6E) #121A42}
   html.theme-christmas .phead::before{animation:none}
   .season-lights i::after{animation:none!important}
   #dtc-santa{display:none!important}
+  #dtc-fireworks{display:none!important}
 }
 @media (max-width:700px){
   .season-ribbon{gap:8px;padding:8px 14px;font-size:.82rem}

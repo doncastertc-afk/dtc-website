@@ -3,7 +3,7 @@
    or a slam name (ao, australian-open, rg, roland-garros, wim, wimbledon, us, us-open)
    (persists for this tab via sessionStorage).
    ?theme=none or ?theme=auto clears the preview and returns to the sheet (none also
-   forces the normal site on that one page). Christmas supports ?santa=now or ?fx=now.
+   forces the normal site on that one page). Christmas and New Year support ?fx=now (Christmas also ?santa=now).
 
    A seasonal theme (festive or slam) first overrides any saved colour-picker
    choice. Once that period has been shown, a visitor's picker choice sticks
@@ -220,7 +220,11 @@
         },200);
       });
     }
-    var want=(!reducedMotion()&&document.body&&Element.prototype.animate&&current.key==='christmas')?'christmas':'';
+    var want='';
+    if(!reducedMotion()&&document.body){
+      if(current.key==='christmas'&&Element.prototype.animate)want='christmas';
+      else if(current.key==='new-year')want='new-year';
+    }
     if(fx&&fx.key!==want)stopFx();
     if(want&&!fx)startFx(want);
   }
@@ -237,17 +241,26 @@
       clearTimeout(fx.t);
       fx.left=Math.max(0,fx.due-Date.now());
       (fx.anims||[]).forEach(function(a){if(a.playState==='running')a.pause()});
+      if(fx.raf){cancelAnimationFrame(fx.raf);fx.raf=0}
+      if(fx.burst&&!fx.burst.pausedAt)fx.burst.pausedAt=performance.now();
     }else{
       var running=false;
       (fx.anims||[]).forEach(function(a){
         if(a.playState==='paused'){a.play();running=true}
         else if(a.playState==='running')running=true;
       });
+      if(fx.burst&&fx.burst.pausedAt){
+        fx.burst.t0+=performance.now()-fx.burst.pausedAt;
+        fx.burst.pausedAt=0;
+        tickFireworks();
+        running=true;
+      }
       if(!running&&!(fx.anims&&fx.anims.length))schedule(fx.left);
     }
   }
   function startFx(key){
-    if(fx||reducedMotion()||!document.body||!Element.prototype.animate)return;
+    if(fx||reducedMotion()||!document.body)return;
+    if(key==='christmas'&&!Element.prototype.animate)return;
     fx={key:key,t:0,due:0,left:0,el:null,anims:[]};
     document.addEventListener('visibilitychange',onVis);
     schedule(fxNow()?500:5000+Math.random()*10000);
@@ -260,6 +273,8 @@
     if(fx.el&&fx.el.parentNode)fx.el.parentNode.removeChild(fx.el);
     var leftover=document.getElementById('dtc-santa');
     if(leftover&&leftover.parentNode)leftover.parentNode.removeChild(leftover);
+    var fw=document.getElementById('dtc-fireworks');
+    if(fw&&fw.parentNode)fw.parentNode.removeChild(fw);
     fx=null;
   }
   function finishPass(){
@@ -267,11 +282,13 @@
     (fx.anims||[]).forEach(function(a){try{a.cancel()}catch(e){}});
     if(fx.el&&fx.el.parentNode)fx.el.parentNode.removeChild(fx.el);
     fx.el=null;fx.anims=[];
+    if(fx.raf){cancelAnimationFrame(fx.raf);fx.raf=0}
     schedule(30000+Math.random()*60000);
   }
   function play(){
     if(!fx||document.hidden)return;
     if(fx.key==='christmas')flySanta();
+    else if(fx.key==='new-year')burstFireworks();
   }
   function flySanta(){
     if(!fx||document.hidden)return;
@@ -301,6 +318,157 @@
     fx.anims=[anim];
     anim.onfinish=finishPass;
   }
+
+  /* ---- New Year fireworks: short gold/silver bursts over the header and season ribbon ---- */
+  var NY_COLORS=['#FFF8E4','#F4E7C3','#D4AF37','#8A6A12','#E8EDF3','#6B7380'];
+  function headerBand(){
+    var top=0,bottom=0,el;
+    el=document.querySelector('.dtc-test');
+    if(el)top=Math.max(top,el.getBoundingClientRect().bottom);
+    el=document.querySelector('header');
+    if(el)bottom=Math.max(bottom,el.getBoundingClientRect().bottom);
+    el=document.getElementById('dtc-season');
+    if(el){
+      bottom=Math.max(bottom,el.getBoundingClientRect().bottom);
+      var lights=el.querySelector('.season-lights');
+      if(lights)bottom=Math.max(bottom,lights.getBoundingClientRect().bottom);
+    }
+    bottom=Math.min(window.innerHeight||bottom, bottom+90);
+    if(bottom-top<140)bottom=Math.min(window.innerHeight||240, top+200);
+    return {top:top,bottom:bottom};
+  }
+  function sizeFireworks(cv){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var w=window.innerWidth||320,h=window.innerHeight||480;
+    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+      cv.style.width=w+'px';
+      cv.style.height=h+'px';
+      cv.width=Math.round(w*dpr);
+      cv.height=Math.round(h*dpr);
+    }
+    var ctx=cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return ctx;
+  }
+  function makeBurst(){
+    var band=headerBand();
+    var W=window.innerWidth||320;
+    var small=W<700;
+    var span=Math.max(90,band.bottom-band.top);
+    /* left and right of the header/ribbon, plus one just under the garland, off the centre text */
+    var spots=small?[0.14,0.86,0.28]:[0.12,0.88,0.78];
+    var rockets=[],i,j,n;
+    for(i=0;i<3;i++){
+      var x=W*spots[i];
+      var yBurst=band.top+span*(i===2?0.78:0.42);
+      var yStart=Math.min(band.bottom-6, yBurst+(small?46:70));
+      n=small?14:18;
+      var parts=[];
+      for(j=0;j<n;j++){
+        var ang=(Math.PI*2*j)/n + (Math.random()-0.5)*0.18;
+        var reach=(small?34:52)+Math.random()*(small?18:28);
+        parts.push({ang:ang,reach:reach,color:NY_COLORS[(i+j)%NY_COLORS.length]});
+      }
+      rockets.push({
+        x0:x,
+        y0:yStart,
+        x1:x,
+        y1:yBurst,
+        launch:i*380,
+        flight:520,
+        life:1600,
+        color:'#8A6A12',
+        parts:parts
+      });
+    }
+    return {t0:performance.now(),pausedAt:0,rockets:rockets,dur:380*2+520+1600};
+  }
+  function burstFireworks(){
+    if(!fx||document.hidden||reducedMotion())return;
+    var cv=document.getElementById('dtc-fireworks');
+    if(!cv){
+      cv=document.createElement('canvas');
+      cv.id='dtc-fireworks';
+      cv.setAttribute('aria-hidden','true');
+      document.body.appendChild(cv);
+    }
+    fx.el=cv;
+    fx.burst=makeBurst();
+    tickFireworks();
+  }
+  function tickFireworks(){
+    if(!fx||!fx.burst||!fx.el)return;
+    if(document.hidden){fx.raf=0;return}
+    var now=performance.now();
+    var t=now-fx.burst.t0;
+    var ctx=sizeFireworks(fx.el);
+    var W=window.innerWidth||320,H=window.innerHeight||480;
+    ctx.clearRect(0,0,W,H);
+    var rockets=fx.burst.rockets,i,j,r,u,x,y,p,age,fade,dist;
+    for(i=0;i<rockets.length;i++){
+      r=rockets[i];
+      var local=t-r.launch;
+      if(local<0)continue;
+      if(local<r.flight){
+        u=local/r.flight;
+        u=1-Math.pow(1-u,2);
+        x=r.x0+(r.x1-r.x0)*u;
+        y=r.y0+(r.y1-r.y0)*u;
+        ctx.save();
+        ctx.strokeStyle='#8A6A12';
+        ctx.globalAlpha=0.7;
+        ctx.lineWidth=1.6;
+        ctx.lineCap='round';
+        ctx.beginPath();
+        ctx.moveTo(r.x0, Math.min(r.y0, y+18));
+        ctx.lineTo(x,y);
+        ctx.stroke();
+        ctx.fillStyle='#FFF8E4';
+        ctx.globalAlpha=0.95;
+        ctx.beginPath();
+        ctx.arc(x,y,2.1,0,Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }else{
+        age=local-r.flight;
+        if(age>r.life)continue;
+        fade=1-age/r.life;
+        var grow=Math.min(1, age/420);
+        grow=1-Math.pow(1-grow,2);
+        ctx.save();
+        ctx.lineCap='round';
+        ctx.shadowColor='rgba(40,30,8,.45)';
+        ctx.shadowBlur=3;
+        for(j=0;j<r.parts.length;j++){
+          p=r.parts[j];
+          dist=p.reach*grow;
+          var x2=r.x1+Math.cos(p.ang)*dist;
+          var y2=r.y1+Math.sin(p.ang)*dist + 8*grow*grow;
+          var x1=r.x1+Math.cos(p.ang)*dist*0.35;
+          var y1=r.y1+Math.sin(p.ang)*dist*0.35;
+          ctx.strokeStyle=p.color;
+          ctx.globalAlpha=Math.max(0,fade*0.9);
+          ctx.lineWidth=1.8;
+          ctx.beginPath();
+          ctx.moveTo(x1,y1);
+          ctx.lineTo(x2,y2);
+          ctx.stroke();
+          ctx.fillStyle=p.color;
+          ctx.beginPath();
+          ctx.arc(x2,y2,1.7,0,Math.PI*2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+    if(t>=fx.burst.dur){
+      fx.burst=null;
+      finishPass();
+      return;
+    }
+    fx.raf=requestAnimationFrame(tickFireworks);
+  }
+
   function readCache(){
     try{
       var o=JSON.parse(sessionStorage.getItem(CACHE)||'');
@@ -466,6 +634,12 @@
     refresh:function(){applyActive();notify();},
     state:snapshot
   };
+  try{
+    var rmq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    var onRm=function(){syncFx()};
+    if(rmq.addEventListener)rmq.addEventListener('change',onRm);
+    else if(rmq.addListener)rmq.addListener(onRm);
+  }catch(e){}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){if(current)mountRibbon();syncCopy();syncPickerPressed();load()});
   else{if(current)mountRibbon();syncCopy();syncPickerPressed();load()}
 })();
