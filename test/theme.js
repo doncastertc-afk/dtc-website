@@ -1,5 +1,5 @@
 /* Seasonal site themes: client-side only, live Google Sheet.
-   Preview with ?theme=christmas|easter|melbourne-cup|new-year|chinese-new-year|diwali|halloween
+   Preview with ?theme=christmas|easter|melbourne-cup|new-year|chinese-new-year|diwali|halloween|working-bee
    or a slam name (ao, australian-open, rg, roland-garros, wim, wimbledon, us, us-open)
    (persists for this tab via sessionStorage).
    ?theme=none or ?theme=auto clears the preview and returns to the sheet (none also
@@ -23,7 +23,8 @@
     ao:{cls:'theme-ao', def:'Australian Open time at DTC', slam:true},
     rg:{cls:'theme-rg', def:'Roland-Garros time at DTC', slam:true},
     wim:{cls:'theme-wim', def:'Wimbledon time at DTC', slam:true},
-    us:{cls:'theme-us', def:'US Open time at DTC', slam:true}
+    us:{cls:'theme-us', def:'US Open time at DTC', slam:true},
+    'working-bee':{cls:'theme-working-bee', def:'Lend a hand — working bee time at DTC'}
   };
   var CACHE='dtc-season-theme';
   var root=document.documentElement;
@@ -42,6 +43,7 @@
     if(s==='roland-garros'||s==='rolandgarros'||s==='french-open'||s==='frenchopen'||s==='roland')s='rg';
     if(s==='wimbledon')s='wim';
     if(s==='us-open'||s==='usopen'||s==='u-s-open'||s==='uso')s='us';
+    if(s==='workingbee'||s==='working-bees'||s==='workingbees')s='working-bee';
     return KEYS[s]?s:'';
   }
   function pickerChoice(){
