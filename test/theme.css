@@ -2754,3 +2754,24 @@ html.theme-working-bee .lm-cols li{color:#FFF4D9}
  html.theme-working-bee .phead::before,
  html.theme-working-bee .season-lights i::after{animation:none!important;transition:none!important}
 }
+
+/* Working Bee: roaming bees, above page content and below the header and modals */
+#dtc-bees{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
+#dtc-bees .dtc-bee,#dtc-bees .dtc-bee-work{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+#dtc-bees .dtc-bee-flip{width:100%;height:100%}
+#dtc-bees svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+#dtc-bees .dtc-bee svg{filter:drop-shadow(0 1px 2px rgba(20,35,20,.48))}
+#dtc-bees .dtc-bee-wing{transform-box:fill-box;transform-origin:50% 90%;animation:dtc-bee-flutter .16s ease-in-out infinite alternate;animation-delay:var(--bee-delay,0s)}
+#dtc-bees .dtc-bee-wing-back{animation-delay:calc(var(--bee-delay,0s) - .07s)}
+#dtc-bees .dtc-bee-work{z-index:0;opacity:0;transition:opacity .35s ease-in-out}
+#dtc-bees .dtc-bee-work.is-working{opacity:.95}
+#dtc-bees .dtc-bee{z-index:1}
+#dtc-bees.is-paused .dtc-bee-wing{animation-play-state:paused}
+#dtc-bees.is-paused .dtc-bee-work{transition:none}
+html:not(.theme-working-bee) #dtc-bees{display:none}
+@keyframes dtc-bee-flutter{0%{transform:scaleY(1) rotate(-6deg)}100%{transform:scaleY(.42) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){
+ #dtc-bees{display:none!important}
+ #dtc-bees *{animation:none!important;transition:none!important}
+}
+@media print{#dtc-bees{display:none!important}}
